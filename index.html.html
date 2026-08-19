@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagnóstico del nivel de construcción de la tesis</title>
+<style>
+*{box-sizing:border-box} body{font-family:Arial,Helvetica,sans-serif;background:#f2f5f7;color:#263238;margin:0}
+header{background:#1c314a;color:#fff;padding:30px 18px;text-align:center}
+header h1{margin:0 0 8px;font-size:28px} header p{margin:4px 0}
+.container{max-width:900px;margin:28px auto;padding:0 14px}
+.card,.pregunta,#resultado{background:#fff;padding:22px;border-radius:10px;margin-bottom:18px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.intro{border-left:6px solid #2c686f}
+label{font-weight:600}.datos input,.datos select{width:100%;padding:11px;margin:6px 0 15px;border:1px solid #c8d0d5;border-radius:6px;font-size:15px}
+.pregunta h3{color:#1c314a;font-size:18px;margin-top:0}
+.opcion{display:block;font-weight:normal;padding:10px;border-radius:6px;cursor:pointer;margin:5px 0}
+.opcion:hover{background:#edf4f4}.opcion input{margin-right:9px}
+button{border:0;border-radius:8px;padding:15px 18px;font-size:17px;cursor:pointer}
+.primary{display:block;width:100%;background:#1c314a;color:#fff;margin:25px 0}.primary:hover{background:#2c686f}
+.secondary{background:#2c686f;color:#fff;margin:8px}.light{background:#e9eef1;color:#1c314a;margin:8px}
+#error{color:#b00020;font-weight:bold;text-align:center;margin:14px}
+#resultado{display:none;text-align:center;border-top:8px solid #2c686f}
+.score{font-size:42px;font-weight:bold;color:#1c314a;margin:12px}.nivel{font-size:24px;font-weight:bold;color:#2c686f}.clasificacion{margin:18px auto;padding:18px;border-radius:9px;background:#eaf2f3;max-width:720px;font-size:21px;font-weight:bold;color:#1c314a}
+.reco{text-align:left;background:#f5f7f8;padding:20px;margin-top:22px;border-radius:8px;line-height:1.6}.dims{text-align:left;margin-top:22px}.dim{margin:14px 0}.dimhead{display:flex;justify-content:space-between;font-weight:bold;color:#1c314a}.bar{height:12px;background:#dfe6e9;border-radius:8px;overflow:hidden;margin-top:5px}.fill{height:100%;background:#2c686f}.dimnote{font-size:13px;color:#546e7a;margin-top:4px}
+.notice{text-align:left;background:#fff8e8;border-left:5px solid #c0913e;padding:16px;margin-top:20px;font-size:14px}
+.actions{text-align:center;margin-top:20px}
+footer{text-align:center;color:#607d8b;padding:20px;font-size:13px}
+@media print{
+ body{background:#fff}.no-print,form,.datos,.intro,header .sub{display:none!important}
+ #resultado{display:block!important;box-shadow:none;border:1px solid #bbb}
+ header{padding:16px;background:#fff;color:#1c314a}
+ .container{margin:0 auto}
+}
+</style>
+</head>
+<body>
+<header>
+<h1>Diagnóstico del nivel de construcción de la tesis</h1>
+<div class="sub"><p>Seminario de Investigación</p><p>Posgrado en Educación para la Diversidad Cultural</p></div>
+</header>
+<div class="container">
+<div class="card intro">
+<h2>¿En qué nivel se encuentra actualmente mi proyecto?</h2>
+<p>Este instrumento es diagnóstico y formativo. Responde considerando el estado <strong>actual</strong> de tu investigación. No existen respuestas correctas o incorrectas: la utilidad del resultado depende de responder con sinceridad.</p>
+<p><strong>Duración aproximada:</strong> 5–8 minutos. Son 15 preguntas. Las opciones aparecen en orden aleatorio para favorecer una respuesta reflexiva y evitar patrones previsibles. El resultado integra cinco dimensiones: problematización, fundamentación teórica, metodología y autonomía, profundidad analítica, y aportación y cierre científico.</p>
+</div>
+<div class="card datos">
+<h2>Datos del estudiante</h2>
+<label>Nombre</label><input id="nombre" type="text" placeholder="Escribe tu nombre">
+<label>Programa</label><select id="programa"><option value="">Selecciona</option><option>Maestría</option><option>Doctorado</option></select>
+<label>Semestre</label><input id="semestre" type="text" placeholder="Ej. Segundo semestre">
+<label>Título provisional de la tesis</label><input id="titulo" type="text" placeholder="Escribe el título o tema provisional">
+</div>
+<form id="quiz"></form>
+<div id="error"></div>
+<button type="button" class="primary no-print" onclick="calcular()">Ver mi diagnóstico</button>
+<div id="resultado">
+<h2 id="resNombre"></h2>
+<p id="resDatos"></p>
+<div class="score" id="score"></div>
+<div class="nivel" id="nivel"></div><div class="clasificacion" id="clasificacion"></div>
+<div class="dims" id="dimensiones"></div><div class="reco" id="reco"></div>
+<div class="notice"><strong>Importante:</strong> la clasificación Tesina, Licenciatura, Maestría o Doctorado es una aproximación diagnóstica basada en las respuestas del estudiante. No sustituye los criterios institucionales, la valoración del director de tesis ni la evaluación académica formal. Su finalidad es identificar el nivel de construcción científica actual y orientar las áreas que conviene fortalecer.</div>
+<div class="actions no-print">
+<button class="secondary" onclick="window.print()">Imprimir / Guardar como PDF</button>
+<button class="light" onclick="reiniciar()">Realizar nuevamente</button>
+</div>
+</div>
+</div>
+<footer>Instrumento diagnóstico · Seminario de Investigación</footer>
+<script>
+const preguntas=[
+["¿Qué tan definido está tu problema de investigación?",["Tengo principalmente un tema.","Identifico una situación problemática.","Tengo un problema claramente delimitado.","Tengo un problema y una brecha de conocimiento identificada."]],
+["¿Qué buscas conocer con tu investigación?",["Describir un tema.","Conocer cómo ocurre un fenómeno.","Comprender relaciones, procesos o significados.","Explicar o reinterpretar un fenómeno y aportar conocimiento."]],
+["¿Cómo formulaste tu pregunta de investigación?",["A partir del tema que me interesa.","A partir de una problemática observada.","A partir del problema y la literatura científica.","A partir del problema, estado del conocimiento y una brecha identificada."]],
+["¿Qué nivel tienen tus antecedentes?",["He localizado algunas fuentes.","Identifico estudios relacionados.","Comparo investigaciones, resultados y enfoques.","Identifico tendencias, debates, contradicciones y vacíos."]],
+["¿Qué función cumple tu marco teórico?",["Define conceptos.","Explica las principales teorías.","Articula teorías para interpretar mi problema.","Discute críticamente teorías y construye un posicionamiento propio."]],
+["¿Qué tan justificadas están tus decisiones metodológicas?",["Estoy definiendo la metodología.","Seleccioné un método adecuado.","Puedo justificar diseño, participantes, técnicas y análisis.","Puedo explicar por qué cada decisión metodológica permite responder una brecha científica."]],
+["¿Qué esperas encontrar en tus datos?",["Información sobre el tema.","Características del fenómeno.","Patrones, relaciones, categorías o significados.","Procesos, mecanismos, tensiones o relaciones no suficientemente explicadas."]],
+["¿Qué nivel de análisis pretendes alcanzar?",["Principalmente descriptivo.","Descriptivo e interpretativo.","Analítico e interpretativo.","Crítico, explicativo o interpretativo profundo."]],
+["¿Cómo relacionarás resultados y teoría?",["Presentaré los resultados.","Compararé resultados con antecedentes.","Interpretaré los resultados mediante teoría y literatura.","Utilizaré los hallazgos para dialogar críticamente y reconsiderar explicaciones existentes."]],
+["¿Qué esperas que aporten tus conclusiones?",["Resumir los resultados.","Responder los objetivos.","Explicar hallazgos e implicaciones.","Mostrar qué se comprende ahora que antes no estaba suficientemente explicado."]],
+["¿Cuál sería el principal aporte de tu investigación?",["Todavía no lo tengo definido.","Conocer mejor un caso o contexto.","Generar evidencia o interpretación especializada.","Producir una contribución original conceptual, teórica, metodológica, empírica o interpretativa."]],
+["¿Qué grado de autonomía tienes sobre tu proyecto?",["Necesito orientación para casi todas las decisiones.","Puedo tomar algunas decisiones.","Tomo decisiones y puedo justificarlas.","Construyo, cuestiono y defiendo autónomamente mis decisiones científicas."]],
+["¿Puedes explicar qué falta por conocer sobre tu problema?",["Todavía no.","Identifico algunos aspectos poco estudiados.","Identifico limitaciones claras en investigaciones anteriores.","Puedo formular y sustentar una brecha específica de conocimiento."]],
+["Si alguien pregunta «¿por qué necesitamos esta investigación?», ¿qué responderías?",["Porque el tema es importante.","Porque existe un problema en determinado contexto.","Porque falta comprender mejor el fenómeno.","Porque existe una insuficiencia de conocimiento que mi investigación puede contribuir a resolver."]],
+["¿Puedes explicar en una frase cuál será tu contribución?",["Todavía no.","Tengo una idea general.","Sí, puedo explicar la aportación esperada.","Sí, y puedo relacionarla directamente con la brecha, teoría, método y conocimiento existente."]]
+];
+const quiz=document.getElementById("quiz");
+function mezclarOpciones(opciones){
+  const conPuntaje = opciones.map((texto, indice) => ({texto, valor: indice + 1}));
+  for(let i = conPuntaje.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [conPuntaje[i], conPuntaje[j]] = [conPuntaje[j], conPuntaje[i]];
+  }
+  return conPuntaje;
+}
+
+preguntas.forEach((q,i)=>{
+ const d=document.createElement("div"); d.className="pregunta";
+ let h=`<h3>${i+1}. ${q[0]}</h3>`;
+ const opcionesMezcladas = mezclarOpciones(q[1]);
+ opcionesMezcladas.forEach(op=>h+=`<label class="opcion"><input type="radio" name="p${i}" value="${op.valor}">${op.texto}</label>`);
+ d.innerHTML=h; quiz.appendChild(d);
+});
+function calcular(){
+ const nombre=document.getElementById("nombre").value.trim(), programa=document.getElementById("programa").value;
+ const semestre=document.getElementById("semestre").value.trim(), titulo=document.getElementById("titulo").value.trim();
+ const err=document.getElementById("error"); err.textContent="";
+ if(!nombre){err.textContent="Por favor, escribe tu nombre.";return}
+ if(!programa){err.textContent="Por favor, selecciona tu programa.";return}
+ let total=0;
+ for(let i=0;i<preguntas.length;i++){
+   const r=document.querySelector(`input[name="p${i}"]:checked`);
+   if(!r){err.textContent=`Falta responder la pregunta ${i+1}.`;document.querySelectorAll(".pregunta")[i].scrollIntoView({behavior:"smooth"});return}
+   total+=Number(r.value);
+ }
+ 
+ // Cinco dimensiones diagnósticas, tres reactivos por dimensión.
+ // Los índices corresponden a las preguntas 1–15.
+ const mapaDimensiones = [
+   {nombre:"Problematización", idx:[0,2,12]},
+   {nombre:"Fundamentación teórica", idx:[3,4,13]},
+   {nombre:"Metodología y autonomía", idx:[5,6,11]},
+   {nombre:"Profundidad analítica", idx:[1,7,8]},
+   {nombre:"Aportación y cierre científico", idx:[9,10,14]}
+ ];
+ const valores = [];
+ for(let i=0;i<preguntas.length;i++){
+   valores.push(Number(document.querySelector(`input[name="p${i}"]:checked`).value));
+ }
+ const resultadosDim = mapaDimensiones.map(d=>{
+   const puntos=d.idx.reduce((s,ix)=>s+valores[ix],0);
+   const porcentaje=Math.round((puntos/12)*100);
+   let lectura = porcentaje < 50 ? "Requiere atención prioritaria" :
+                 porcentaje < 70 ? "En desarrollo" :
+                 porcentaje < 85 ? "Nivel sólido" : "Fortaleza del proyecto";
+   return {...d,puntos,porcentaje,lectura};
+ });
+ let nivel="", clasificacion="", reco="";
+ if(total<=27){nivel="Nivel 1 · Construcción académica inicial";clasificacion="Perfil aproximado: TESINA";reco=`<h3>Lectura del resultado</h3><p>Por el nivel de construcción mostrado en tus respuestas, el proyecto se aproxima actualmente a las exigencias de una <strong>tesina</strong>: delimitación básica del tema, organización de información y desarrollo inicial del problema.</p><h3>Prioridad de trabajo</h3><p>Fortalece la delimitación del problema, los antecedentes, la pregunta de investigación y la identificación de aquello que realmente necesitas conocer.</p><p><strong>Siguiente meta:</strong> pasar del tema de interés a un problema de investigación claramente construido.</p>`}
+ else if(total<=39){nivel="Nivel 2 · Construcción investigativa intermedia";clasificacion="Perfil aproximado: TESIS DE LICENCIATURA";reco=`<h3>Lectura del resultado</h3><p>Por el nivel de construcción mostrado, el proyecto se aproxima actualmente a una <strong>tesis de licenciatura</strong>: existe un problema reconocible y una estructura de investigación, aunque todavía requiere fortalecer articulación, análisis y justificación metodológica.</p><h3>Prioridad de trabajo</h3><p>Revisa la coherencia entre problema, pregunta, objetivos, teoría y metodología. Avanza de la descripción hacia una interpretación fundamentada.</p><p><strong>Siguiente meta:</strong> consolidar el proceso de investigación y aumentar su capacidad analítica.</p>`}
+ else if(total<=50){nivel="Nivel 3 · Construcción investigativa avanzada";clasificacion="Perfil aproximado: TESIS DE MAESTRÍA";reco=`<h3>Lectura del resultado</h3><p>El proyecto presenta características propias de una <strong>tesis de maestría</strong>: estructura científica sólida, decisiones justificadas, capacidad analítica e interpretación especializada.</p><h3>Prioridad de trabajo</h3><p>Consolida el diálogo entre teoría, evidencia y resultados. Si cursas doctorado, fortalece especialmente la brecha de conocimiento, el posicionamiento teórico y la originalidad de la contribución.</p><p><strong>Siguiente meta:</strong> precisar con claridad cuál es la aportación especializada de la investigación.</p>`}
+ else{nivel="Nivel 4 · Construcción investigativa de alta exigencia";clasificacion="Perfil aproximado: TESIS DOCTORAL";reco=`<h3>Lectura del resultado</h3><p>El proyecto muestra características asociadas con una <strong>tesis doctoral</strong>: problematización profunda, autonomía investigativa, articulación teórica y metodológica avanzada y orientación hacia una contribución original.</p><h3>Principal desafío</h3><p>Debes demostrar mediante evidencia y argumentación que la contribución propuesta es realmente original, pertinente y defendible frente al conocimiento existente.</p><p><strong>Siguiente meta:</strong> hacer visible y demostrar la contribución original de la investigación.</p>`}
+ if(programa==="Doctorado" && total<51) reco+=`<hr><h3>Lectura específica para doctorado</h3><p>Si tu clasificación quedó por debajo de tesis doctoral, no significa que tu tema no pueda desarrollarse a nivel doctoral. Indica que, de acuerdo con tus respuestas actuales, necesitas fortalecer la problematización, la brecha de conocimiento, la profundidad analítica y la contribución original.</p>`;
+ if(programa==="Maestría" && total>=40) reco+=`<hr><h3>Lectura específica para maestría</h3><p>Compara tu clasificación con el nivel que cursas. Una tesis de maestría debe ser rigurosa, coherente y analítica; si el instrumento la ubica en un nivel menor, el resultado señala áreas concretas que conviene fortalecer.</p>`;
+ document.getElementById("resNombre").textContent=`Diagnóstico de ${nombre}`;
+ document.getElementById("resDatos").textContent=`${programa}${semestre?" · "+semestre:""}${titulo?" · "+titulo:""}`;
+ document.getElementById("score").textContent=`${total} / 60`;
+ document.getElementById("nivel").textContent=nivel;
+ document.getElementById("clasificacion").textContent=clasificacion;
+ const ordenadas=[...resultadosDim].sort((a,b)=>a.porcentaje-b.porcentaje);
+ const masDebil=ordenadas[0], masFuerte=ordenadas[ordenadas.length-1];
+ let dimHTML="<h3>Perfil por dimensiones</h3><p>Este perfil permite identificar dónde se encuentra la principal fortaleza y qué componente conviene trabajar primero.</p>";
+ resultadosDim.forEach(d=>{
+   dimHTML += `<div class="dim"><div class="dimhead"><span>${d.nombre}</span><span>${d.puntos}/12 · ${d.porcentaje}%</span></div><div class="bar"><div class="fill" style="width:${d.porcentaje}%"></div></div><div class="dimnote">${d.lectura}</div></div>`;
+ });
+ dimHTML += `<div class="notice"><strong>Fortaleza principal:</strong> ${masFuerte.nombre}.<br><strong>Prioridad de mejora:</strong> ${masDebil.nombre}.</div>`;
+ document.getElementById("dimensiones").innerHTML=dimHTML;
+ document.getElementById("reco").innerHTML=reco;
+ document.getElementById("resultado").style.display="block";
+ document.getElementById("resultado").scrollIntoView({behavior:"smooth"});
+}
+function reiniciar(){document.getElementById("quiz").reset();document.getElementById("resultado").style.display="none";document.getElementById("error").textContent="";window.scrollTo({top:0,behavior:"smooth"})}
+</script>
+</body>
+</html>
